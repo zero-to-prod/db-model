@@ -16,10 +16,16 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
-        <env name="DB_HOST" value="127.0.0.1"/>
+        <!-- The Compose services in docker-compose.yaml. -->
+        <env name="DB_HOST" value="mysql-test"/>
         <env name="DB_PORT" value="3306"/>
         <env name="DB_DATABASE" value="testing_db_model"/>
-        <env name="DB_USERNAME" value="sail"/>
+        <env name="DB_USERNAME" value="root"/>
         <env name="DB_PASSWORD" value="password"/>
+        <env name="PG_HOST" value="postgres-test"/>
+        <env name="PG_PORT" value="5432"/>
+        <env name="PG_DATABASE" value="testing_db_model"/>
+        <env name="PG_USERNAME" value="sail"/>
+        <env name="PG_PASSWORD" value="password"/>
     </php>
 </phpunit>

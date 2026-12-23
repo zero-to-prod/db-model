@@ -7,6 +7,7 @@ namespace ZeroToProd\DbModel\Internal\Mcp\Tools;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Schema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Tool;
@@ -41,7 +42,7 @@ class Install extends Tool
             'connection' => $schema->string()
                 ->description('The connection that reaches the databases. Defaults to the application default.'),
             'databases' => $schema->array()->items($schema->string())
-                ->description("The databases to mirror in PHP, one #[Schema] enum each. Defaults to the connection's own database. Call with an unknown name to be told what there is."),
+                ->description("The databases to mirror in PHP, or schemas on PostgreSQL, one #[Schema] enum each. Defaults to the connection's own. Call with an unknown name to be told what there is."),
             'generate' => $schema->boolean()
                 ->description('Generate the table enums as well. Defaults to true.'),
             'overwrite' => $schema->boolean()
@@ -61,7 +62,7 @@ class Install extends Tool
         $databases = Installer::databases($connection);
         $selected = $request->has('databases')
             ? array_values(array_map(strval(...), $request->array('databases')))
-            : [Config::string('database.connections.'.$connection.'.database')];
+            : [(string) Schema::connection($connection)->getCurrentSchemaName()];
         $unknown = array_diff($selected, array_keys($databases));
 
         if ($unknown !== []) {

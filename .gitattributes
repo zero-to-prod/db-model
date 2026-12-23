@@ -1,4 +1,5 @@
 /.claude/                       export-ignore
+/.docker/                       export-ignore
 /.github/                       export-ignore
 /.idea/                         export-ignore
 /bin/                           export-ignore
@@ -7,6 +8,7 @@
 /.gitignore                     export-ignore
 /CLAUDE.md                      export-ignore
 /composer-require-checker.json  export-ignore
+/docker-compose.yaml            export-ignore
 /phpstan.neon                   export-ignore
 /phpunit.xml                    export-ignore
 /rector.php                     export-ignore

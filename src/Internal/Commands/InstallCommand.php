@@ -6,6 +6,7 @@ namespace ZeroToProd\DbModel\Internal\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Schema;
 use ZeroToProd\DbModel\HasColumnAttribute;
 use ZeroToProd\DbModel\Internal\Installer;
 
@@ -71,7 +72,7 @@ class InstallCommand extends Command
         $answer = $this->choice(
             'Which databases should be mirrored in PHP?',
             array_keys($databases),
-            Config::string('database.connections.'.$connection.'.database'),
+            (string) Schema::connection($connection)->getCurrentSchemaName(),
             multiple: true,
         );
 

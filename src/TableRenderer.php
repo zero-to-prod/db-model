@@ -36,7 +36,7 @@ final readonly class TableRenderer
             '    attributes: [',
             '        Table::name => '.var_export($TableDefinition->name, true).',',
             ...$this->comment($TableDefinition),
-            '        Table::collate => '.var_export($TableDefinition->collate, true).',',
+            ...$this->collate($TableDefinition),
             ...$this->indexes($TableDefinition),
             '    ])]',
             'enum '.$this->SourceSchema->className($TableDefinition->name).': string'.$this->implemented(),
@@ -86,6 +86,18 @@ final readonly class TableRenderer
         return $TableDefinition->comment === null
             ? []
             : ['        Table::comment => '.var_export($TableDefinition->comment, true).','];
+    }
+
+    /**
+     * Omitted for a table without one, as every PostgreSQL table is.
+     *
+     * @return list<string>
+     */
+    private function collate(TableDefinition $TableDefinition): array
+    {
+        return $TableDefinition->collate === ''
+            ? []
+            : ['        Table::collate => '.var_export($TableDefinition->collate, true).','];
     }
 
     /** @return list<string> */

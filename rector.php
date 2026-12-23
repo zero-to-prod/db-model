@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Pest\Rector\Set\PestSetList;
+use Rector\CodeQuality\Rector\Concat\DirnameDirConcatStringToDirectStringPathRector;
 use Rector\Config\RectorConfig;
 
 return RectorConfig::configure()
@@ -10,6 +11,7 @@ return RectorConfig::configure()
         __DIR__.'/src',
         __DIR__.'/tests',
     ])
+    ->withSkip([DirnameDirConcatStringToDirectStringPathRector::class])
     ->withPhpSets(php84: true)
     ->withPreparedSets(
         deadCode: true,

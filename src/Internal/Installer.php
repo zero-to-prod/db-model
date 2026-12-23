@@ -16,6 +16,17 @@ use ZeroToProd\DbModel\SchemaRenderer;
 /** @internal */
 final class Installer
 {
+    /** Words PHP does not allow as the name of an enum, of which `public` is the usual PostgreSQL schema. */
+    private const array reserved = [
+        'abstract', 'and', 'array', 'as', 'bool', 'break', 'callable', 'case', 'catch', 'class', 'clone', 'const',
+        'continue', 'declare', 'default', 'do', 'echo', 'else', 'elseif', 'empty', 'enum', 'eval', 'exit', 'extends',
+        'false', 'final', 'finally', 'float', 'fn', 'for', 'foreach', 'function', 'global', 'goto', 'if',
+        'implements', 'include', 'instanceof', 'insteadof', 'int', 'interface', 'isset', 'iterable', 'list',
+        'match', 'mixed', 'namespace', 'never', 'new', 'null', 'object', 'or', 'parent', 'print', 'private',
+        'protected', 'public', 'readonly', 'require', 'return', 'self', 'static', 'string', 'switch', 'throw',
+        'trait', 'true', 'try', 'unset', 'use', 'var', 'void', 'while', 'xor', 'yield',
+    ];
+
     public static function path(): string
     {
         return config_path('db-model.php');
@@ -103,6 +114,7 @@ final class Installer
     public static function schema(string $namespace, string $database, string $collate): array
     {
         $enum = Str::studly($database);
+        $enum = in_array(strtolower($enum), self::reserved, true) ? $enum.'Schema' : $enum;
         $directory = Config::string('db-model.path').'/'.$enum;
 
         File::ensureDirectoryExists($directory);
@@ -140,8 +152,8 @@ final class Installer
     }
 
     /**
-     * Every database on the connection that is not MySQL's own, mapped to its
-     * default collation.
+     * Every database on a MySQL connection, or schema on a PostgreSQL one, that
+     * is not the server's own, mapped to its default collation.
      *
      * @return array<string, string>
      */
@@ -149,12 +161,20 @@ final class Installer
     {
         $databases = [];
 
+        $Connection = DB::connection($connection);
+
         // Aliased, because MySQL answers information_schema in upper case.
-        $rows = DB::connection($connection)->select(
-            'select schema_name as name, default_collation_name as collation from information_schema.schemata'
-            .' where schema_name not in (?, ?, ?, ?) order by schema_name',
-            ['information_schema', 'mysql', 'performance_schema', 'sys'],
-        );
+        $rows = $Connection->getDriverName() === 'pgsql'
+            ? $Connection->select(
+                'select n.nspname as name, d.datcollate as collation from pg_namespace n'
+                .' join pg_database d on d.datname = current_database()'
+                ." where n.nspname not like 'pg!_%' escape '!' and n.nspname <> 'information_schema' order by n.nspname",
+            )
+            : $Connection->select(
+                'select schema_name as name, default_collation_name as collation from information_schema.schemata'
+                .' where schema_name not in (?, ?, ?, ?) order by schema_name',
+                ['information_schema', 'mysql', 'performance_schema', 'sys'],
+            );
 
         foreach ($rows as $row) {
             $values = array_map(strval(...), (array) $row);

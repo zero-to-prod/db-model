@@ -47,6 +47,17 @@ abstract class TestCase extends Orchestra
             'collation' => 'utf8mb4_0900_ai_ci',
         ]);
 
+        $config->set('database.connections.pgsql', [
+            'driver' => 'pgsql',
+            'host' => $this->environment('PG_HOST', '127.0.0.1'),
+            'port' => $this->environment('PG_PORT', '5432'),
+            'database' => $this->environment('PG_DATABASE', 'testing_db_model'),
+            'username' => $this->environment('PG_USERNAME', 'sail'),
+            'password' => $this->environment('PG_PASSWORD', ''),
+            'charset' => 'utf8',
+            'search_path' => 'public',
+        ]);
+
         foreach ($this->environmentConfig as $key => $value) {
             $config->set($key, $value);
         }

@@ -17,6 +17,10 @@ readonly class PhpType
 
     public const string int = 'int';
 
+    public const string float = 'float';
+
+    public const string bool = 'bool';
+
     public const string DateTimeInterface = 'DateTimeInterface';
 
     public function __construct(public string $type) {}

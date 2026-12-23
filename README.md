@@ -13,7 +13,7 @@ Check them with `db-model:check`.
 
 - PHP `^8.5`
 - [Laravel](https://laravel.com/) 13
-- MySQL 8
+- MySQL 8 or PostgreSQL
 
 ## Installation
 
@@ -173,6 +173,17 @@ php artisan db-model:check --schema=Reporting --connection=mysql --database=repo
 php artisan db-model:generate --schema=Reporting --database=reporting --path=/tmp/reporting
 ```
 
+### PostgreSQL
+
+A PostgreSQL schema takes the place of a MySQL database: `--database=public`
+reads the `public` schema, and `db-model:install` offers the schemas of the
+connection's database. A name PHP reserves gets a `Schema` suffix, so `public`
+becomes the `PublicSchema` enum, run as `--schema=PublicSchema`.
+
+Columns are declared by the type they have, so `int4` reads as `int`, `int8` as
+`bigint` and `bpchar` as `char`, while `uuid`, `jsonb`, `boolean` and
+`timestamptz` keep their names. A table carries no collation.
+
 ## Agent development
 
 The package registers an [MCP](https://modelcontextprotocol.io/) server so
@@ -234,14 +245,12 @@ composer mcp call api '{}'             # call one
 `composer check` requires a coverage driver (Xdebug or pcov); without one Pest
 cannot satisfy the `--min=100` gate.
 
-The tests read a real MySQL schema. They create the database named by
-`DB_DATABASE` if it does not exist, and drop every table in it. Point them at a
-throwaway database — `phpunit.xml` defaults to `testing_db_model` on
-`127.0.0.1:3306`:
+The tests read real MySQL and PostgreSQL schemas, served by the throwaway
+databases in `docker-compose.yaml`. They drop every table in them.
 
 ```bash
-DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=testing_db_model \
-DB_USERNAME=sail DB_PASSWORD=password composer test
+docker compose run --rm backend composer update
+docker compose run --rm backend composer check
 ```
 
 ## License
