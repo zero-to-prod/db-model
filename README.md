@@ -78,7 +78,8 @@ use ZeroToProd\DbModel\Table;
         Table::name => 'users',
         Table::comment => 'The users table',
         Table::collate => 'utf8mb4_unicode_ci',
-    ])]
+    ]
+)]
 enum Users: string
 {
     use HasColumnAttribute;

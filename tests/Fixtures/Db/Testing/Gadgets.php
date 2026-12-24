@@ -30,7 +30,8 @@ use ZeroToProd\DbModel\Table;
                 self::variant,
             ],
         ],
-    ])]
+    ]
+)]
 enum Gadgets: string
 {
     use HasColumnAttribute;

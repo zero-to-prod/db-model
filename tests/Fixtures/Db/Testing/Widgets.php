@@ -23,7 +23,8 @@ use ZeroToProd\DbModel\Table;
     attributes: [
         Table::name => 'widgets',
         Table::collate => 'utf8mb4_unicode_ci',
-    ])]
+    ]
+)]
 enum Widgets: string
 {
     use HasColumnAttribute;
