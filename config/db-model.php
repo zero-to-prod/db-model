@@ -64,16 +64,22 @@ return [
     |--------------------------------------------------------------------------
     |
     | Null generates none, which is the default. An array has the generator
-    | write a class beside each table enum that holds one row of the table. It
-    | needs zero-to-prod/data-model. Every setting may be left out:
+    | write a class for each table enum that holds one row of the table. It needs
+    | zero-to-prod/data-model. Every setting may be left out:
     |
     |     'data' => [
     |         'suffix' => 'Data',      `users` becomes UserData
+    |         'namespace' => 'App\\Data\\{schema}',
+    |         'path' => app_path('Data/{schema}'),
     |         'trait' => App\Traits\DataModel::class,
     |         'attribute' => App\Attributes\Source::class,
     |         'except' => ['migrations'],
     |         'types' => ['users.email' => App\Values\Email::class],
     |     ],
+    |
+    | `namespace` and `path` are set together, and must describe the same place.
+    | `{schema}` in them is the name of the schema. Without them the classes are
+    | written beside the enums.
     |
     | `trait` defaults to the one data-model has. `attribute` is an attribute
     | of your own, given the enum case of the column a property holds. `types`

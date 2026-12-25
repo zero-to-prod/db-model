@@ -159,8 +159,8 @@ interface is yours to do, on the `trait` above.
 
 ### Data classes
 
-`data` has the generator write a class beside each table enum that holds one
-row of the table. It defaults to `null`, which writes none. The classes use
+`data` has the generator write a class for each table enum that holds one row
+of the table. It defaults to `null`, which writes none. The classes use
 [`zero-to-prod/data-model`](https://github.com/zero-to-prod/data-model):
 
 ```bash
@@ -197,6 +197,9 @@ Every setting may be left out:
 
 - `suffix` ends the class name, after the singular of the table. Defaults to
   `Data`.
+- `namespace` and `path` say where the classes go. They are set together and
+  must describe the same place, and `{schema}` in them is the name of the
+  schema. By default the classes are written beside the enums.
 - `trait` is the trait each class uses. Defaults to
   `Zerotoprod\DataModel\DataModel`. One of your own should use that one.
 - `attribute` is an attribute of your own, whose constructor takes a
@@ -205,6 +208,17 @@ Every setting may be left out:
 - `except` lists the tables that get no class.
 - `types` names the class a column is read as, by `table.column`. If it has a
   static `from()`, that is called with the value.
+
+To keep the enums apart from the classes that read them:
+
+```php
+'namespace' => 'App\\Sources',
+'path' => app_path('Sources'),
+'data' => [
+    'namespace' => 'App\\Data\\{schema}',
+    'path' => app_path('Data/{schema}'),
+],
+```
 
 Dates are read as `Illuminate\Support\Carbon`, JSON as an array, and MySQL's
 `tinyint(1)` as a bool. The files are rewritten on every run, so do not edit
@@ -227,6 +241,9 @@ default connection and its own database are read:
 php artisan db-model:check --schema=Reporting --connection=mysql --database=reporting
 php artisan db-model:generate --schema=Reporting --database=reporting --path=/tmp/reporting
 ```
+
+`--path` takes the enums and the data classes alike, wherever they are configured
+to go.
 
 ### PostgreSQL
 

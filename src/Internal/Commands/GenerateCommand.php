@@ -29,7 +29,9 @@ class GenerateCommand extends Command
         $database = $this->option('database');
         $SourceSchema = SourceSchema::make(is_string($schema) ? $schema : '');
         $TableRenderer = new TableRenderer($SourceSchema);
+        // An asked for path takes everything, so that nothing is written elsewhere.
         $path = is_string($option) && $option !== '' ? $option : $SourceSchema->directory;
+        $data_path = is_string($option) && $option !== '' ? $option : $SourceSchema->dataDirectory();
         $dry_run = $this->option('dry-run') === true;
 
         $tables = DatabaseSchema::read(
@@ -39,17 +41,19 @@ class GenerateCommand extends Command
         $files = [];
 
         foreach ($tables as $TableDefinition) {
-            $files[$SourceSchema->className($TableDefinition->name)] = $TableRenderer->render($TableDefinition);
+            $files[$path.'/'.$SourceSchema->className($TableDefinition->name).'.php'] = $TableRenderer->render($TableDefinition);
         }
 
         if ($SourceSchema->DataSettings instanceof DataSettings) {
-            $files = [...$files, ...new DataRenderer($SourceSchema, $SourceSchema->DataSettings)->files($tables)];
+            foreach (new DataRenderer($SourceSchema, $SourceSchema->DataSettings)->files($tables) as $class => $contents) {
+                $files[$data_path.'/'.$class.'.php'] = $contents;
+            }
         }
 
         File::ensureDirectoryExists($path);
+        File::ensureDirectoryExists($data_path);
 
-        foreach ($files as $class => $contents) {
-            $file = $path.'/'.$class.'.php';
+        foreach ($files as $file => $contents) {
             $status = match (true) {
                 ! File::exists($file) => 'created',
                 File::get($file) === $contents => 'unchanged',
@@ -60,12 +64,12 @@ class GenerateCommand extends Command
                 File::put($file, $contents);
             }
 
-            $this->components->twoColumnDetail($class, $status);
+            $this->components->twoColumnDetail(basename($file, '.php'), $status);
         }
 
         $artifacts = $SourceSchema->DataSettings instanceof DataSettings ? 'PHP table enums and data classes' : 'PHP table enums';
 
-        $this->components->info($dry_run ? 'Nothing was written.' : 'The '.$artifacts.' were written to ['.$path.'].');
+        $this->components->info($dry_run ? 'Nothing was written.' : 'The '.$artifacts.' were written to ['.implode('] and [', array_unique([$path, $data_path])).'].');
 
         return self::SUCCESS;
     }

@@ -62,6 +62,23 @@ final readonly class SourceSchema
         return $interfaces;
     }
 
+    /** The namespace of the data classes, which is that of the enums unless another is configured. */
+    public function dataNamespace(): string
+    {
+        return $this->placed($this->DataSettings?->namespace) ?? $this->namespace;
+    }
+
+    /** The directory of the data classes, which is that of the enums unless another is configured. */
+    public function dataDirectory(): string
+    {
+        return $this->placed($this->DataSettings?->path) ?? $this->directory;
+    }
+
+    private function placed(?string $place): ?string
+    {
+        return $place === null ? null : str_replace('{schema}', class_basename($this->schema), $place);
+    }
+
     public function className(string $table): string
     {
         return Str::studly($table);

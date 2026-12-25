@@ -75,7 +75,7 @@ final class Installer
         $lines = [];
 
         foreach ($value as $key => $item) {
-            $lines[] = $indent.'    '.(array_is_list($value) ? '' : var_export($key, true).' => ').self::export($item, $indent.'    ').',';
+            $lines[] = $indent.'    '.(array_is_list($value) ? '' : var_export($key, true).' => ').($key === 'path' && is_string($item) ? self::expression(self::relative($item)) : self::export($item, $indent.'    ')).',';
         }
 
         return "[\n".implode("\n", $lines)."\n".$indent.']';

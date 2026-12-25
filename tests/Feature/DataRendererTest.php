@@ -166,6 +166,36 @@ test('db-model:generate writes data classes that read a row', function (): void 
         ->and($Reflection->getProperty('label')->getAttributes(Origin::class)[0]->newInstance()->column)->toBe(Widgets::label);
 });
 
+test('data classes can live apart from the enums', function (): void {
+    $data = ['namespace' => '\\App\\Rows\\{schema}\\', 'path' => dataPath().'/{schema}/Rows/', 'except' => ['gadgets']];
+    $TableDefinition = dataTable('sprockets', [new ColumnDefinition('id', 'uuid')]);
+    $enum = 'use ZeroToProd\\DbModel\\Tests\\Fixtures\\Db\\Testing\\Sprockets;';
+
+    expect(dataRenderer([...$data, 'attribute' => Origin::class])->render($TableDefinition))
+        ->toContain('namespace App\\Rows\\Testing;')
+        ->toContain($enum)
+        ->toContain('#[Origin(Sprockets::id)]')
+        // Without the attribute nothing names the enum.
+        ->and(dataRenderer($data)->render($TableDefinition))->not->toContain($enum);
+
+    $this->defineFixtureTables();
+
+    // The enums are committed, and match the tables, so nothing is written over them.
+    expect(Artisan::call('db-model:generate', ['--schema' => 'Testing']))->toBe(Command::SUCCESS)
+        ->and(Artisan::output())->toContain('WidgetData')
+        ->and(array_map(basename(...), File::files(dataPath().'/Testing/Rows')))->toBe(['WidgetData.php'])
+        ->and(File::exists(dirname(__DIR__).'/Fixtures/Db/Testing/WidgetData.php'))->toBeFalse();
+});
+
+test('an asked for path takes the data classes too', function (): void {
+    $this->defineFixtureTables();
+    config(['db-model.data' => ['namespace' => 'App\\Rows', 'path' => dataPath().'/configured']]);
+
+    expect(Artisan::call('db-model:generate', ['--schema' => 'Testing', '--path' => dataPath().'/asked']))->toBe(Command::SUCCESS)
+        ->and(File::exists(dataPath().'/asked/WidgetData.php'))->toBeTrue()
+        ->and(File::exists(dataPath().'/configured'))->toBeFalse();
+});
+
 test('db-model:generate writes nothing when a data class cannot be named', function (): void {
     $this->defineFixtureTables();
     Schema::create('widget_data', static fn (Blueprint $table) => $table->id());
@@ -206,6 +236,9 @@ test('the settings are checked', function (mixed $data, string $message): void {
     'not an array' => [true, '[db-model.data] is neither null nor an array'],
     'an unknown setting' => [['type' => []], 'has no setting named [type]'],
     'an empty suffix' => [['suffix' => ''], '[db-model.data.suffix]'],
+    'a namespace without a path' => [['namespace' => 'App\\Rows'], 'are set together, or not at all'],
+    'a path without a namespace' => [['path' => '/rows'], 'are set together, or not at all'],
+    'an empty namespace' => [['namespace' => '\\', 'path' => '/rows'], 'are set together, or not at all'],
     'a trait that is not one' => [['trait' => Secret::class], '[db-model.data.trait] is not a trait'],
     'an attribute that is not a class' => [['attribute' => 'Missing'], '[db-model.data.attribute] is not a class'],
     'tables that are not names' => [['except' => [1]], '[db-model.data.except]'],
@@ -222,7 +255,17 @@ test('the installer keeps the data settings', function (?array $data): void {
 })->with([
     'none' => [null],
     'all' => [[
-        'suffix' => 'Row', 'trait' => DataModel::class, 'attribute' => null, 'except' => ['migrations', 'jobs'], 'types' => ['users.email' => Secret::class],
+        'suffix' => 'Row', 'namespace' => 'App\\Rows\\{schema}', 'path' => '/rows/{schema}', 'trait' => DataModel::class, 'attribute' => null, 'except' => ['migrations', 'jobs'], 'types' => ['users.email' => Secret::class],
     ]],
     'defaults' => [[]],
 ]);
+
+test('the installer writes the data path for any machine', function (): void {
+    $data = ['namespace' => 'App\\Rows', 'path' => app_path('Rows')];
+    config(['db-model.data' => $data]);
+
+    File::put(Installer::path(), Installer::configuration('App\\Db', 'app/Db', DataModel::class, [], true, 'db-model'));
+
+    expect((require Installer::path())['data'])->toBe($data)
+        ->and(File::get(Installer::path()))->toContain("'path' => app_path('Rows'),");
+});

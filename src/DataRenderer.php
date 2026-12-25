@@ -101,7 +101,7 @@ final readonly class DataRenderer
             '',
             'declare(strict_types=1);',
             '',
-            'namespace '.$this->SourceSchema->namespace.';',
+            'namespace '.$this->SourceSchema->dataNamespace().';',
             '',
             ...$this->imports($TableDefinition, $imports),
             '',
@@ -130,11 +130,12 @@ final readonly class DataRenderer
      */
     private function imports(TableDefinition $TableDefinition, array $classes): array
     {
-        $namespace = $this->SourceSchema->namespace;
+        $namespace = $this->SourceSchema->dataNamespace();
+        $enum = $this->SourceSchema->namespace.'\\'.$this->SourceSchema->className($TableDefinition->name);
         $names = [];
 
-        // The enum and the class itself need no import, and leave their names to nothing else.
-        foreach ([$namespace.'\\'.$this->className($TableDefinition->name), $namespace.'\\'.$this->SourceSchema->className($TableDefinition->name), ...$classes] as $class) {
+        // The class itself needs no import, and like the enum leaves its name to nothing else.
+        foreach ([$namespace.'\\'.$this->className($TableDefinition->name), $enum, ...$classes] as $class) {
             $name = strtolower(class_basename($class));
 
             if (strcasecmp($names[$name] ??= $class, $class) !== 0) {
@@ -142,7 +143,9 @@ final readonly class DataRenderer
             }
         }
 
-        $imports = array_filter($names, static fn (string $class): bool => Str::beforeLast($class, '\\') !== $namespace);
+        // Only the attribute names the enum.
+        $usesEnum = $this->DataSettings->attribute !== null && $TableDefinition->columns !== [];
+        $imports = array_filter($names, static fn (string $class): bool => Str::beforeLast($class, '\\') !== $namespace && ($usesEnum || $class !== $enum));
 
         sort($imports);
 

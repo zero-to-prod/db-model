@@ -16,15 +16,19 @@ final readonly class DataSettings
 {
     private const string trait = DataModel::class;
 
-    private const array keys = ['suffix', 'trait', 'attribute', 'except', 'types'];
+    private const array keys = ['suffix', 'namespace', 'path', 'trait', 'attribute', 'except', 'types'];
 
     /**
+     * @param  string|null  $namespace  Where the classes live, null for beside the enums
+     * @param  string|null  $path  The directory of that namespace, null when it is
      * @param  string|null  $attribute  The attribute that takes the column's case, null to write none
      * @param  list<string>  $except  The tables given no data class
      * @param  array<string, string>  $types  The class a column is read as, by `table.column`
      */
     private function __construct(
         public string $suffix,
+        public ?string $namespace,
+        public ?string $path,
         public string $trait,
         public ?string $attribute,
         public array $except,
@@ -68,7 +72,24 @@ final readonly class DataSettings
             throw new RuntimeException("The configured [db-model.data.attribute] is not a class: [{$attribute}].");
         }
 
-        return new self($suffix, $trait, $attribute, self::except($value['except'] ?? []), self::types($value['types'] ?? []));
+        [$namespace, $path] = self::place($value['namespace'] ?? null, $value['path'] ?? null);
+
+        return new self($suffix, $namespace, $path, $trait, $attribute, self::except($value['except'] ?? []), self::types($value['types'] ?? []));
+    }
+
+    /** @return array{string, string}|array{null, null} */
+    private static function place(mixed $namespace, mixed $path): array
+    {
+        if ($namespace === null && $path === null) {
+            return [null, null];
+        }
+
+        // One without the other would put classes where their namespace does not lead.
+        if (! is_string($namespace) || ! is_string($path) || trim($namespace, '\\') === '' || rtrim($path, '/') === '') {
+            throw new RuntimeException('The configured [db-model.data.namespace] and [db-model.data.path] are set together, or not at all.');
+        }
+
+        return [trim($namespace, '\\'), rtrim($path, '/')];
     }
 
     /** @return list<string> */
