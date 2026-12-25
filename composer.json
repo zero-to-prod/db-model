@@ -22,10 +22,12 @@
         "pestphp/pest": "^5.0",
         "pestphp/pest-plugin-rector": "^5.0",
         "phpstan/phpstan": "^2.2",
-        "rector/rector": "^2.5"
+        "rector/rector": "^2.5",
+        "zero-to-prod/data-model": "^81.20"
     },
     "suggest": {
-        "laravel/mcp": "Required by the MCP server that exposes this package's documentation to coding agents."
+        "laravel/mcp": "Required by the MCP server that exposes this package's documentation to coding agents.",
+        "zero-to-prod/data-model": "Required by the data classes the generator writes when db-model.data is configured."
     },
     "autoload": {
         "psr-4": {

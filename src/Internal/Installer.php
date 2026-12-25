@@ -43,6 +43,7 @@ final class Installer
             "'implements' => null,",
             "'enabled' => true,",
             "'handle' => 'db-model',",
+            "'data' => null,",
         ], [
             var_export($namespace, true),
             self::expression($path),
@@ -51,7 +52,33 @@ final class Installer
             "'implements' => ".self::implemented($implements).',',
             "'enabled' => ".var_export($mcp, true).',',
             "'handle' => ".var_export($handle, true).',',
+            // Not asked about, so what is configured is kept.
+            "'data' => ".self::export(Config::get('db-model.data')).',',
         ], File::get(dirname(__DIR__, 2).'/config/db-model.php'));
+    }
+
+    /** A setting as the configuration file should express it. */
+    private static function export(mixed $value, string $indent = '    '): string
+    {
+        if (is_string($value) && str_contains($value, '\\') && (class_exists($value) || interface_exists($value) || trait_exists($value))) {
+            return '\\'.ltrim($value, '\\').'::class';
+        }
+
+        if (! is_array($value)) {
+            return $value === null ? 'null' : var_export($value, true);
+        }
+
+        if ($value === []) {
+            return '[]';
+        }
+
+        $lines = [];
+
+        foreach ($value as $key => $item) {
+            $lines[] = $indent.'    '.(array_is_list($value) ? '' : var_export($key, true).' => ').self::export($item, $indent.'    ').',';
+        }
+
+        return "[\n".implode("\n", $lines)."\n".$indent.']';
     }
 
     /** @param  list<string>  $implements */

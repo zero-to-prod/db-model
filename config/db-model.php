@@ -60,6 +60,31 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Data Classes
+    |--------------------------------------------------------------------------
+    |
+    | Null generates none, which is the default. An array has the generator
+    | write a class beside each table enum that holds one row of the table. It
+    | needs zero-to-prod/data-model. Every setting may be left out:
+    |
+    |     'data' => [
+    |         'suffix' => 'Data',      `users` becomes UserData
+    |         'trait' => App\Traits\DataModel::class,
+    |         'attribute' => App\Attributes\Source::class,
+    |         'except' => ['migrations'],
+    |         'types' => ['users.email' => App\Values\Email::class],
+    |     ],
+    |
+    | `trait` defaults to the one data-model has. `attribute` is an attribute
+    | of your own, given the enum case of the column a property holds. `types`
+    | names the class a column is read as.
+    |
+    */
+
+    'data' => null,
+
+    /*
+    |--------------------------------------------------------------------------
     | MCP Server
     |--------------------------------------------------------------------------
     |

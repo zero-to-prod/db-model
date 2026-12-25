@@ -17,6 +17,9 @@
         "Laravel\\Mcp\\Server\\Tool",
         "Laravel\\Mcp\\Server\\Tools\\Annotations\\IsIdempotent",
 
-        "Illuminate\\Contracts\\JsonSchema\\JsonSchema"
+        "Illuminate\\Contracts\\JsonSchema\\JsonSchema",
+
+        "Zerotoprod\\DataModel\\DataModel",
+        "Zerotoprod\\DataModel\\Describe"
     ]
 }

@@ -157,6 +157,60 @@ enum Users: string implements Authority, Sortable
 The generator writes the clause and the imports it needs. Satisfying the
 interface is yours to do, on the `trait` above.
 
+### Data classes
+
+`data` has the generator write a class beside each table enum that holds one
+row of the table. It defaults to `null`, which writes none. The classes use
+[`zero-to-prod/data-model`](https://github.com/zero-to-prod/data-model):
+
+```bash
+composer require zero-to-prod/data-model
+```
+
+```php
+// config/db-model.php
+'data' => [
+    'suffix' => 'Data',
+    'attribute' => App\Attributes\Source::class,
+    'except' => ['migrations'],
+    'types' => ['users.email' => App\Values\Email::class],
+],
+```
+
+```php
+/** A row of the `users` table. */
+readonly class UserData
+{
+    use DataModel;
+
+    /** The users email */
+    #[Source(Users::email)]
+    public Email $email;
+}
+```
+
+```php
+$UserData = UserData::from([Users::email->value => $email]);
+```
+
+Every setting may be left out:
+
+- `suffix` ends the class name, after the singular of the table. Defaults to
+  `Data`.
+- `trait` is the trait each class uses. Defaults to
+  `Zerotoprod\DataModel\DataModel`. One of your own should use that one.
+- `attribute` is an attribute of your own, whose constructor takes a
+  `BackedEnum`: the case of the column the property holds. Defaults to `null`,
+  which writes none.
+- `except` lists the tables that get no class.
+- `types` names the class a column is read as, by `table.column`. If it has a
+  static `from()`, that is called with the value.
+
+Dates are read as `Illuminate\Support\Carbon`, JSON as an array, and MySQL's
+`tinyint(1)` as a bool. The files are rewritten on every run, so do not edit
+them. `db-model:check` compares the enums alone, and the class of a dropped
+table is yours to delete, as its enum is.
+
 ### Checking for drift
 
 Add the check to your pipeline. It names every difference and exits non-zero:

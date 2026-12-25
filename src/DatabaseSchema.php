@@ -80,6 +80,7 @@ final class DatabaseSchema
                 unique: in_array($column['name'], $unique, true),
                 primary_key: in_array($column['name'], $primary, true),
                 auto_increment: $column['auto_increment'],
+                boolean: $column['type'] === 'tinyint(1)',
             );
         }
 

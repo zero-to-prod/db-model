@@ -9,6 +9,7 @@ use BackedEnum;
 /** @internal */
 final readonly class ColumnDefinition
 {
+    /** @param  bool  $boolean  MySQL's `tinyint(1)`, which only the database knows. The enums do not declare it */
     public function __construct(
         public string $name,
         public string $type,
@@ -18,6 +19,7 @@ final readonly class ColumnDefinition
         public bool $unique = false,
         public bool $primary_key = false,
         public bool $auto_increment = false,
+        public bool $boolean = false,
     ) {}
 
     /** @param  array<string, mixed>  $attributes */

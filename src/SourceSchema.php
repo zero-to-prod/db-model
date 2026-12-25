@@ -17,6 +17,7 @@ final readonly class SourceSchema
      * @param  class-string  $schema
      * @param  trait-string  $trait
      * @param  list<class-string>  $implements  The interfaces every generated table enum declares
+     * @param  DataSettings|null  $DataSettings  Null when no data classes are generated
      */
     private function __construct(
         public string $schema,
@@ -24,6 +25,7 @@ final readonly class SourceSchema
         public string $directory,
         public string $trait,
         public array $implements,
+        public ?DataSettings $DataSettings,
     ) {}
 
     public static function make(string $name): self
@@ -41,7 +43,7 @@ final readonly class SourceSchema
             throw new RuntimeException("The configured [db-model.trait] is not a trait: [{$trait}].");
         }
 
-        return new self($schema, $namespace, Config::string('db-model.path').'/'.$name, $trait, self::implemented());
+        return new self($schema, $namespace, Config::string('db-model.path').'/'.$name, $trait, self::implemented(), DataSettings::make(Config::get('db-model.data')));
     }
 
     /** @return list<class-string> */
