@@ -56,6 +56,22 @@ enum ColumnType: string
     case time = 'time';
     #[PhpType(PhpType::string)]
     case timetz = 'timetz';
+    /** Carried as its string. The values the enum allows are not declared here. */
+    #[PhpType(PhpType::string)]
+    case enum = 'enum';
+    /** Carried as its comma-separated string. The values the set allows are not declared here. */
+    #[PhpType(PhpType::string)]
+    case set = 'set';
+    #[PhpType(PhpType::string)]
+    case tinytext = 'tinytext';
+    #[PhpType(PhpType::string)]
+    case binary = 'binary';
+    #[PhpType(PhpType::string)]
+    case blob = 'blob';
+    #[PhpType(PhpType::string)]
+    case mediumblob = 'mediumblob';
+    #[PhpType(PhpType::string)]
+    case longblob = 'longblob';
 
     /** The native PHP type that carries this column type. */
     public function php(): string

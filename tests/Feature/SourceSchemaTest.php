@@ -163,6 +163,25 @@ test('the renderer rejects a column type it cannot name', function (): void {
         ->toThrow(RuntimeException::class, 'Unsupported column type [geometry]');
 });
 
+test('the renderer writes the MySQL column types that carry a string', function (): void {
+    $TableRenderer = new TableRenderer(SourceSchema::make('Testing'));
+    $TableDefinition = new TableDefinition('sprockets', 'utf8mb4_unicode_ci', [
+        'fr_source' => new ColumnDefinition(name: 'fr_source', type: 'enum'),
+        'tags' => new ColumnDefinition(name: 'tags', type: 'set'),
+        'note' => new ColumnDefinition(name: 'note', type: 'tinytext'),
+        'digest' => new ColumnDefinition(name: 'digest', type: 'binary'),
+        'payload' => new ColumnDefinition(name: 'payload', type: 'blob'),
+        'chunk' => new ColumnDefinition(name: 'chunk', type: 'mediumblob'),
+        'archive' => new ColumnDefinition(name: 'archive', type: 'longblob'),
+    ]);
+
+    $rendered = $TableRenderer->render($TableDefinition);
+
+    foreach (['enum', 'set', 'tinytext', 'binary', 'blob', 'mediumblob', 'longblob'] as $type) {
+        expect($rendered)->toContain("Column::type => ColumnType::$type->value,");
+    }
+});
+
 test('the renderer declares the configured interface', function (): void {
     $this->withConfig(['db-model.implements' => Describable::class]);
 
