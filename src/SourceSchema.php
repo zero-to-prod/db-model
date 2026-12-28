@@ -82,18 +82,29 @@ final readonly class SourceSchema
     /** The digits a name may begin with, in words, as PHP does not let an identifier begin with a digit. */
     private const array digits = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
 
-    /** A leading number is spelled out: `404_redirect` is `FourZeroFourRedirect`, `4q_send_status` is `FourQ_send_status`. */
+    /** A leading number is spelled out, and the letter after it capitalized: `404_redirect` is `FourZeroFour_redirect`, `4q_send_status` is `FourQ_send_status`. */
     public static function identifier(string $name): string
     {
-        return preg_replace_callback('/^\d+/', static fn (array $match): string => implode('', array_map(
-            static fn (string $digit): string => self::digits[(int) $digit],
-            str_split($match[0]),
-        )), $name) ?? $name;
+        return preg_match('/^(\d+)(.*)$/s', $name, $match) === 1
+            ? implode('', array_map(static fn (string $digit): string => self::digits[(int) $digit], str_split($match[1])))
+                .ucfirst($match[2])
+            : $name;
+    }
+
+    /** The words PHP does not let a class constant, enum case or class be named, which take an underscore: `class` is `class_`. */
+    private const array reserved = ['class'];
+
+    /** A name written as a class constant, enum case or class, which PHP reserves `class` from. A column named `class` is `class_`. */
+    public static function member(string $name): string
+    {
+        $identifier = self::identifier($name);
+
+        return in_array(strtolower($identifier), self::reserved, true) ? $identifier.'_' : $identifier;
     }
 
     public function className(string $table): string
     {
-        return self::identifier(Str::studly($table));
+        return self::member(Str::studly($table));
     }
 
     public function path(string $table): string

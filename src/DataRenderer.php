@@ -23,7 +23,7 @@ final readonly class DataRenderer
 
     public function className(string $table): string
     {
-        return SourceSchema::identifier(Str::studly(Str::singular($table))).$this->DataSettings->suffix;
+        return SourceSchema::member(Str::studly(Str::singular($table))).$this->DataSettings->suffix;
     }
 
     /**
@@ -193,7 +193,7 @@ final readonly class DataRenderer
     {
         return $this->DataSettings->attribute === null
             ? []
-            : ['#['.class_basename($this->DataSettings->attribute).'('.$this->SourceSchema->className($TableDefinition->name).'::'.SourceSchema::identifier($ColumnDefinition->name).')]'];
+            : ['#['.class_basename($this->DataSettings->attribute).'('.$this->SourceSchema->className($TableDefinition->name).'::'.SourceSchema::member($ColumnDefinition->name).')]'];
     }
 
     /**
