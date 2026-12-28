@@ -182,6 +182,16 @@ test('the renderer writes the MySQL column types that carry a string', function 
     }
 });
 
+test('a table whose name begins with a digit gets a class name PHP accepts', function (): void {
+    $SourceSchema = SourceSchema::make('Testing');
+    $rendered = new TableRenderer($SourceSchema)->render(
+        new TableDefinition('404_redirect', 'utf8mb4_unicode_ci'),
+    );
+
+    expect($SourceSchema->className('404_redirect'))->toBe('Table404Redirect')
+        ->and($rendered)->toContain('enum Table404Redirect: string');
+});
+
 test('the renderer declares the configured interface', function (): void {
     $this->withConfig(['db-model.implements' => Describable::class]);
 

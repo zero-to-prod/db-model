@@ -79,9 +79,15 @@ final readonly class SourceSchema
         return $place === null ? null : str_replace('{schema}', class_basename($this->schema), $place);
     }
 
+    /** A class name is an identifier, which PHP does not let begin with a digit: `404_redirect` is `Table404Redirect`. */
+    public static function identifier(string $name): string
+    {
+        return preg_match('/^\d/', $name) === 1 ? 'Table'.$name : $name;
+    }
+
     public function className(string $table): string
     {
-        return Str::studly($table);
+        return self::identifier(Str::studly($table));
     }
 
     public function path(string $table): string

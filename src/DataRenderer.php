@@ -23,7 +23,7 @@ final readonly class DataRenderer
 
     public function className(string $table): string
     {
-        return Str::studly(Str::singular($table)).$this->DataSettings->suffix;
+        return SourceSchema::identifier(Str::studly(Str::singular($table))).$this->DataSettings->suffix;
     }
 
     /**
