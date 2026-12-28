@@ -178,7 +178,7 @@ test('the renderer writes the MySQL column types that carry a string', function 
     $rendered = $TableRenderer->render($TableDefinition);
 
     foreach (['enum', 'set', 'tinytext', 'binary', 'blob', 'mediumblob', 'longblob'] as $type) {
-        expect($rendered)->toContain("Column::type => ColumnType::$type->value,");
+        expect($rendered)->toContain("Column::type => ColumnType::{$type}->value,");
     }
 });
 
