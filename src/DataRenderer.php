@@ -92,7 +92,7 @@ final readonly class DataRenderer
                 ...$this->docblock($ColumnDefinition, $type),
                 ...$this->attribute($TableDefinition, $ColumnDefinition),
                 ...$describe,
-                'public '.($ColumnDefinition->nullable ? '?' : '').$type.' $'.$ColumnDefinition->name.';',
+                'public '.($ColumnDefinition->nullable ? '?' : '').$type.' $'.SourceSchema::identifier($ColumnDefinition->name).';',
             ]));
         }
 
@@ -193,7 +193,7 @@ final readonly class DataRenderer
     {
         return $this->DataSettings->attribute === null
             ? []
-            : ['#['.class_basename($this->DataSettings->attribute).'('.$this->SourceSchema->className($TableDefinition->name)."::{$ColumnDefinition->name})]"];
+            : ['#['.class_basename($this->DataSettings->attribute).'('.$this->SourceSchema->className($TableDefinition->name).'::'.SourceSchema::identifier($ColumnDefinition->name).')]'];
     }
 
     /**

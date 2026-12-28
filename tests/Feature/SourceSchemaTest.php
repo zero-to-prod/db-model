@@ -188,8 +188,20 @@ test('a table whose name begins with a digit gets a class name PHP accepts', fun
         new TableDefinition('404_redirect', 'utf8mb4_unicode_ci'),
     );
 
-    expect($SourceSchema->className('404_redirect'))->toBe('Table404Redirect')
-        ->and($rendered)->toContain('enum Table404Redirect: string');
+    expect($SourceSchema->className('404_redirect'))->toBe('FourZeroFourRedirect')
+        ->and($rendered)->toContain('enum FourZeroFourRedirect: string');
+});
+
+test('a column whose name begins with a digit gets an identifier PHP accepts', function (): void {
+    $rendered = new TableRenderer(SourceSchema::make('Testing'))->render(
+        new TableDefinition('sws_user', 'utf8mb4_unicode_ci', [
+            '4q_send_status' => new ColumnDefinition(name: '4q_send_status', type: 'binary', nullable: true),
+        ]),
+    );
+
+    expect($rendered)->toContain('Column::name => self::FourQ_send_status,')
+        ->and($rendered)->toContain('self::FourQ_send_status,')
+        ->and($rendered)->toContain("case FourQ_send_status = '4q_send_status';");
 });
 
 test('the renderer declares the configured interface', function (): void {

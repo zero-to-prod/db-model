@@ -114,7 +114,7 @@ final readonly class TableRenderer
             $lines[] = '            '.var_export($index, true).' => [';
 
             foreach ($columns as $column) {
-                $lines[] = "                self::{$column},";
+                $lines[] = '                self::'.SourceSchema::identifier($column).',';
             }
 
             $lines[] = '            ],';
@@ -129,7 +129,8 @@ final readonly class TableRenderer
         $ColumnType = ColumnType::tryFrom($ColumnDefinition->type)
             ?? throw new RuntimeException("Unsupported column type [{$ColumnDefinition->type}]. Add it to ".ColumnType::class.'.');
 
-        $lines = ['    #[Column([', "        Column::name => self::{$ColumnDefinition->name},"];
+        $identifier = SourceSchema::identifier($ColumnDefinition->name);
+        $lines = ['    #[Column([', "        Column::name => self::{$identifier},"];
 
         if ($ColumnDefinition->comment !== null) {
             $lines[] = '        Column::comment => '.var_export($ColumnDefinition->comment, true).',';
@@ -155,6 +156,6 @@ final readonly class TableRenderer
             $lines[] = '        Column::auto_increment => true,';
         }
 
-        return [...$lines, '    ])]', "    case {$ColumnDefinition->name} = ".var_export($ColumnDefinition->name, true).';'];
+        return [...$lines, '    ])]', "    case {$identifier} = ".var_export($ColumnDefinition->name, true).';'];
     }
 }
