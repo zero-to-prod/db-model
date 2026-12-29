@@ -245,6 +245,13 @@ php artisan db-model:generate --schema=Reporting --database=reporting --path=/tm
 `--path` takes the enums and the data classes alike, wherever they are configured
 to go.
 
+To generate only some tables, repeat `--table`. Only the named tables are written,
+and a name that the database does not have fails the run before anything is written:
+
+```bash
+php artisan db-model:generate --schema=Reporting --connection=mysql --table=store_items --dry-run
+```
+
 ### PostgreSQL
 
 A PostgreSQL schema takes the place of a MySQL database: `--database=public`

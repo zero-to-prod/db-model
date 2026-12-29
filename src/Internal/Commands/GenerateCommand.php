@@ -16,7 +16,7 @@ use ZeroToProd\DbModel\TableRenderer;
 class GenerateCommand extends Command
 {
     /** @var string */
-    protected $signature = 'db-model:generate {--schema=App} {--connection=} {--database=} {--path=} {--dry-run}';
+    protected $signature = 'db-model:generate {--schema=App} {--connection=} {--database=} {--path=} {--table=* : Only these tables, repeatable} {--dry-run}';
 
     /** @var string */
     protected $description = 'Scaffold the PHP table enums, and data classes when configured, from the database schema';
@@ -38,6 +38,25 @@ class GenerateCommand extends Command
             is_string($database) && $database !== '' ? $database : null,
             is_string($connection) && $connection !== '' ? $connection : null,
         );
+
+        $only = array_values(array_filter(
+            (array) $this->option('table'),
+            fn (mixed $name): bool => is_string($name) && $name !== '',
+        ));
+
+        if ($only !== []) {
+            $missing = array_values(array_diff($only, array_keys($tables)));
+
+            if ($missing !== []) {
+                $this->components->error('No table named '.implode(', ', array_map(fn (string $name): string => "[{$name}]", $missing)).' was found to generate.');
+
+                return self::FAILURE;
+            }
+
+            // Only the named tables are rendered, so neither the enums nor the data classes of the others are written.
+            $tables = array_intersect_key($tables, array_flip($only));
+        }
+
         $files = [];
 
         foreach ($tables as $TableDefinition) {

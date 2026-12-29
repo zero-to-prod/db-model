@@ -77,3 +77,25 @@ test('db-model:generate writes nothing on a dry run', function (): void {
 
     File::deleteDirectory($path);
 });
+
+test('db-model:generate writes only the tables named by --table', function (): void {
+    $path = storage_path('framework/testing/db-model-table');
+
+    File::deleteDirectory($path);
+
+    expect(Artisan::call('db-model:generate', ['--schema' => 'Testing', '--path' => $path, '--table' => ['widgets']]))->toBe(Command::SUCCESS)
+        ->and(File::files($path))->toHaveCount(1)
+        ->and(File::get($path.'/Widgets.php'))->toBe(File::get(dirname(__DIR__).'/Fixtures/Db/Testing/Widgets.php'));
+
+    File::deleteDirectory($path);
+});
+
+test('db-model:generate fails and writes nothing when a --table is not in the database', function (): void {
+    $path = storage_path('framework/testing/db-model-table-missing');
+
+    File::deleteDirectory($path);
+
+    expect(Artisan::call('db-model:generate', ['--schema' => 'Testing', '--path' => $path, '--table' => ['widgets', 'nope']]))->toBe(Command::FAILURE)
+        ->and(Artisan::output())->toContain('No table named [nope] was found to generate.')
+        ->and(File::exists($path))->toBeFalse();
+});
